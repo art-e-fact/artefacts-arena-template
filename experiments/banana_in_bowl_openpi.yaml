@@ -7,7 +7,7 @@
 #
 # Terminal 1 — the inference server, left running:
 #   cd submodules/IsaacLab-Arena
-#   ./isaaclab_arena_openpi/docker/run_openpi_server.sh -v pi05 -p 8000
+#   ./isaaclab_arena_policies/isaaclab_arena_openpi/docker/run_openpi_server.sh -v pi05 -p 8000
 #
 # Terminal 2 — the rollout, from the repo root:
 #   source setup.sh
