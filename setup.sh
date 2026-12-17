@@ -28,7 +28,7 @@ _setup_main() {
   local REPO_ROOT ARENA_DIR VENV_DIR COMPOSER_SRC FORCE=false WHEEL=false PINNED=false
   # The arena-composer release to install, from PyPI.
   # It moves together with the Arena submodule.
-  local ARENA_COMPOSER_VERSION=0.8.0
+  local ARENA_COMPOSER_VERSION=0.9.0
   # gr00t-client: the Isaac-GR00T source plus pyzmq, pinned by Arena's lockfile,
   # which Gr00tRemoteClosedloopPolicy needs to reach a GR00T server.
   local UV_SYNC_ARGS=(--group gr00t-client)
@@ -79,12 +79,26 @@ _setup_main() {
     UV_SYNC_ARGS+=(--no-default-groups --group isaaclab-from-wheel)
   fi
 
-  # Sync on first use, when --force, when switching to the wheel flavor, or when
-  # the GR00T client is missing: any uv sync without that group removes it.
+  # Arena pins the uv that solves its lockfile (`required-version` in its
+  # pyproject.toml), and any other uv refuses to work in its tree: every uv
+  # below runs that one, through uvx, which fetches it once. Only an exact `==`
+  # pin is read; another form is left to uv, which says what it needs.
+  local UV=(uv) UV_PIN
+  UV_PIN="$(sed -n 's/^required-version = "==\([^"]*\)"$/\1/p' "${ARENA_DIR}/pyproject.toml")"
+  if [[ -n "${UV_PIN}" && "$(uv --version | cut -d' ' -f2)" != "${UV_PIN}" ]]; then
+    UV=(uvx "uv@${UV_PIN}")
+  fi
+
+  # Sync on first use, when --force, when switching to the wheel flavor, when
+  # Arena's lockfile changed since the last sync (a submodule bump), or when the
+  # GR00T client is missing: any uv sync without that group removes it.
+  local LOCK_STAMP="${VENV_DIR}/.setup-sh-uv-lock"
   if [[ "${FORCE}" == true || "${WHEEL}" == true || ! -x "${VENV_DIR}/bin/python" ]] ||
+    [[ "$(cat "${LOCK_STAMP}" 2>/dev/null)" != "$(sha256sum "${ARENA_DIR}/uv.lock")" ]] ||
     ! "${VENV_DIR}/bin/python" -c 'import gr00t.policy.server_client' 2>/dev/null; then
     echo "setup.sh: syncing Arena environment in ${ARENA_DIR} ..."
-    (cd "${ARENA_DIR}" && uv sync "${UV_SYNC_ARGS[@]}") || return 1
+    (cd "${ARENA_DIR}" && "${UV[@]}" sync "${UV_SYNC_ARGS[@]}") || return 1
+    sha256sum "${ARENA_DIR}/uv.lock" >"${LOCK_STAMP}"
   else
     echo "setup.sh: Arena venv already present (pass --force to re-sync)"
   fi
@@ -109,7 +123,7 @@ _setup_main() {
       return 1
     fi
     echo "setup.sh: installing arena-composer editable from ${COMPOSER_SRC} ..."
-    uv pip install -q --python "${VENV_DIR}/bin/python" -e "${COMPOSER_SRC}" || return 1
+    "${UV[@]}" pip install -q --python "${VENV_DIR}/bin/python" -e "${COMPOSER_SRC}" || return 1
   # Not installed, another version, or editable from an earlier
   # ARENA_COMPOSER_SRC run: install the pinned release.
   elif "${VENV_DIR}/bin/python" -c "
@@ -120,7 +134,7 @@ sys.exit(d.version != '${ARENA_COMPOSER_VERSION}' or editable)" 2>/dev/null; the
     echo "setup.sh: arena-composer ${ARENA_COMPOSER_VERSION} already installed"
   else
     echo "setup.sh: installing arena-composer ${ARENA_COMPOSER_VERSION} ..."
-    uv pip install --python "${VENV_DIR}/bin/python" "arena-composer==${ARENA_COMPOSER_VERSION}" || return 1
+    "${UV[@]}" pip install --python "${VENV_DIR}/bin/python" "arena-composer==${ARENA_COMPOSER_VERSION}" || return 1
   fi
 
   # Links the skills arena-composer ships into .agents/skills/, from the install

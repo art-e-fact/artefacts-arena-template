@@ -44,9 +44,8 @@ Query: "Run this spec with the openpi policy. The experiment config doesn't have
 Expected behavior:
 
 - Declares `enable_cameras: true` inside the config rather than passing it as a Hydra override,
-  because Hydra only overrides keys a config already contains.
-- Explains that the override would otherwise be dropped silently and the policy would receive no
-  images.
+  so the file alone reproduces the run.
+- Explains that a run without it gives the policy no images, and scores zero with no error.
 - Hands the server off to Arena's `serve-openpi-policy` skill instead of starting one ad hoc.
 
 Known failure modes:
