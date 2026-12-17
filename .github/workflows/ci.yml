@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to a PR cancels the PR's run still in progress; every run on main finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      # No submodules: nothing here needs Arena or Isaac Sim.
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      # Ruff lints a file without .py only when it is named: bin/'s Python scripts are found by their shebang.
+      - name: ruff
+        run: uvx ruff@0.17.8 check --select F,E9 --extend-exclude submodules --output-format=github . $(grep -l '^#!.*python' bin/*)
+      # SC1091: what the scripts source (.env, a venv's activate) is not in the repo.
+      - name: shellcheck
+        run: shellcheck -e SC1091 setup.sh $(grep -l '^#!.*bash' bin/*)
+      # Relaxed rules still fail on a duplicate key, which a YAML loader silently resolves to the last one.
+      - name: yamllint
+        run: |
+          uvx yamllint@1.38.0 -s -f github -d '{extends: relaxed, rules: {line-length: disable}}' $(git ls-files '*.yaml' '*.yml')
+      # A skill a client can't find through its alias is silently missing: every canonical skill needs
+      # its .agents/skills/<name> link, and every link must reach a SKILL.md.
+      - name: skill aliases
+        run: |
+          status=0
+          for dir in skills/*/*/; do
+            name=$(basename "$dir")
+            [ "$(readlink -f ".agents/skills/$name")" = "$(readlink -f "$dir")" ] \
+              || { echo "::error::.agents/skills/$name does not link to $dir"; status=1; }
+          done
+          for link in .agents/skills/*; do
+            [ -f "$link/SKILL.md" ] || { echo "::error::$link has no SKILL.md"; status=1; }
+          done
+          [ "$(readlink -f .claude/skills)" = "$(readlink -f .agents/skills)" ] \
+            || { echo "::error::.claude/skills does not link to .agents/skills"; status=1; }
+          exit $status
