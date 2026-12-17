@@ -30,9 +30,8 @@
 # background every frame, and the run reports a clean 0.0 success rate with no
 # error. Point `remote_host` at that machine.
 #
-# `enable_cameras` must be declared here: Hydra only overrides keys a config
-# already has, so setting it from the command line on a config that omits it
-# does nothing.
+# `enable_cameras` is declared here, so the file alone runs with cameras: the
+# policy reads images, and a run without them scores zero with no error.
 #
 # The spec's embodiment is `droid_abs_joint_pos`. Its `external_camera_rgb` and
 # `wrist_camera_rgb` observations are zipped positionally onto the policy's

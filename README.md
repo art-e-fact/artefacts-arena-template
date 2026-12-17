@@ -49,7 +49,8 @@ wired into your editor and your agent, specs to start from, and the [Experiments
   on Linux x86_64, the only platform Arena supports. A policy server sharing the GPU needs VRAM on
   top of Isaac Sim's; the arena-composer tools need no GPU at all.
 - **[uv](https://docs.astral.sh/uv/)**, which installs Arena, Isaac Lab, Isaac Sim and
-  arena-composer.
+  arena-composer. Any recent version: `setup.sh` runs the one Arena pins, fetched through `uvx`
+  the first time, which needs the network.
 
 ## Start a project
 

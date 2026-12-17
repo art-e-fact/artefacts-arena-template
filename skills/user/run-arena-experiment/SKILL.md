@@ -58,10 +58,10 @@ runs:
 
 An `environment.type` ending in `.yaml` selects a spec path instead of a registered environment.
 
-Declare every key the run needs. **Hydra only overrides keys a config already contains**, so
-setting an undeclared key from the command line is silently dropped and the run proceeds without
-it. `enable_cameras` is the usual casualty: a camera policy then receives no images and scores
-zero with no error.
+Declare every key the run needs, so the YAML alone reproduces the run. A command-line override
+sets a key the config omits too, but the next run started without that override proceeds without
+it, with no warning. `enable_cameras` is the usual casualty: a camera policy then receives no
+images and scores zero with no error.
 
 `zero_action` drives the arm to the zero joint-position target and holds it. It never solves a
 task; it proves the environment builds, steps, renders and scores. Use it for a smoke run.
@@ -148,8 +148,8 @@ Two things stay this project's responsibility:
 - **Client imports.** A GR00T Run imports `gr00t.policy.server_client` lazily inside the policy
   builder, so a missing client passes every startup check and fails only once a rollout begins.
   `setup.sh` installs it through Arena's `gr00t-client` group, and re-syncs when it is missing.
-  A `uv sync` or `uv run` inside `submodules/IsaacLab-Arena` removes it again; source `setup.sh`
-  after one.
+  A `uv sync` or `uv run` inside `submodules/IsaacLab-Arena`, with the uv version Arena pins,
+  removes it again; source `setup.sh` after one.
 
 - **Policy config paths.** A policy's `policy_config_yaml_path`, and the joint-space paths inside
   that file, resolve against the working directory and are asserted to exist. Arena's own copies

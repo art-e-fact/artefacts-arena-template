@@ -10,8 +10,7 @@
 #   python submodules/IsaacLab-Arena/isaaclab_arena/evaluation/experiment_runner.py \
 #     --experiment_config experiments/banana_in_bowl_viz.yaml --viz kit
 #
-# `enable_cameras` must be declared here: Hydra only overrides keys a config already
-# has, so setting it from the command line on a config that omits it does nothing.
+# `enable_cameras` is declared here, so the file alone spawns the cameras.
 
 runs:
   zero_action:
