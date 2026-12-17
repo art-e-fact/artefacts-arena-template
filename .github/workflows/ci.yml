@@ -19,7 +19,7 @@ jobs:
     steps:
       # No submodules: nothing here needs Arena or Isaac Sim.
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv publishes no major-version tag past v7
       # Ruff lints a file without .py only when it is named: bin/'s Python scripts are found by their shebang.
       - name: ruff
         run: uvx ruff@0.17.8 check --select F,E9 --extend-exclude submodules --output-format=github . $(grep -l '^#!.*python' bin/*)
