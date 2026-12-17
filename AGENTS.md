@@ -35,6 +35,8 @@ every change to the spec's files.
   delete the files and run it in a `source setup.sh` shell, rather than editing them here.
 - `artefacts.yaml`, `bin/artefacts-experiment` — Experiments as Artefacts jobs: `artefacts run <job>`
   uploads each Experiment's report, camera videos and a JUnit verdict to the dashboard.
+- `.github/workflows/ci.yml` — on every PR and push to main: ruff (pyflakes only), shellcheck, yamllint
+  (which fails on a duplicate key), and that each skill under `skills/` has its `.agents/skills/` alias.
 - `skills/` — recurring multi-step workflows as Agent Skills. When a task matches one, invoke it
   instead of re-deriving the procedure from this file.
 - `submodules/IsaacLab-Arena` — Arena and Isaac Lab, and the venv `setup.sh` installs arena-composer
